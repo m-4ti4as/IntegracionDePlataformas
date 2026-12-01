@@ -1,0 +1,18 @@
+# Activar el remitente de Peluditos
+
+1. Con la cuenta del negocio, abre https://script.google.com/home y crea un proyecto independiente llamado **Correo Peluditos**. Crea los archivos del proyecto y copia [Code.gs](Code.gs) y [Banner.gs](Banner.gs) al editor. El formulario de interesados mantiene su propio proyecto.
+2. Ejecuta **prepararCorreo** desde el editor y autoriza el permiso para enviar correos. El registro informa el tamaño del PNG y la cuota de destinatarios. En **Configuración del proyecto → Propiedades de la secuencia de comandos** encontrarás la propiedad **SEND_KEY**, creada por esa función.
+3. En **Implementar → Nueva implementación → Aplicación web** elige **Ejecutar como yo** (la cuenta de Peluditos) y acceso **Cualquiera**. El servicio Java se identifica mediante la clave y el script comprueba cada solicitud.
+4. En el archivo privado `config.local` de la instalación, completa `PELUDITOS_CORREO_URL` con la URL de la implementación terminada en `/exec`, y `PELUDITOS_CORREO_CLAVE` con el valor de SEND_KEY. Para las pruebas conserva `PELUDITOS_CORREO_PRUEBA=peluditospetc@gmail.com`. Mantén la clave fuera de GitHub y del video. La configuración del formulario es independiente.
+5. Ejecuta **Instalar Peluditos.cmd** para compilar Java y **Abrir Peluditos.cmd** para iniciar los servicios y desplegar ambos procesos. Para comprobar el cupón y el cumpleaños, usa una instalación separada con un correo de prueba y sin sincronizar el formulario público. Registra una ficha manualmente, concreta una compra de prueba y aprueba el texto del cumpleaños. Confirma la recepción de ambos mensajes. El ZIP privado de la dueña ya lleva habilitado el envío a destinatarios reales.
+6. Un cupón se envía al procesar un registro con correo. La campaña usa el asunto preparado y el texto aprobado por la dueña. Una respuesta de aceptación de Google permite continuar el BPMN. La bandeja muestra el número de correos que siguen pendientes de confirmación.
+
+Los dos recorridos agregan el logo con el teléfono al final del mensaje. Al pulsar el logo, el destinatario abre el chat de WhatsApp de Peluditos. La versión de texto muestra el nombre del negocio y el teléfono. Para actualizar un despliegue existente, publica una **Nueva versión** desde **Gestionar implementaciones → Editar** para conservar la misma URL.
+
+## Si hay una incidencia
+
+Si después de aceptar el permiso Google muestra «No se puede abrir el archivo en estos momentos», abre el proyecto de correo en una ventana privada con una sola cuenta de Google iniciada, la de Peluditos. En **Implementar → Gestionar implementaciones**, revisa si hay una aplicación web activa y copia su URL terminada en `/exec`. Si falta, vuelve a crear la implementación desde esa sesión. [Solución de problemas de Apps Script](https://developers.google.com/apps-script/guides/support/troubleshooting#issues_with_multiple_google_accounts)
+
+La tabla SQLite `envios` conserva el contenido original y el estado por instancia y tipo de envío. Apps Script usa la misma referencia para detectar reintentos. Si ya confirmó el envío, responde sin repetirlo. Una reserva con resultado incierto exige revisión manual antes de volver a enviar: comprueba el buzón de prueba y la traza del worker. Si el trabajo agotó los reintentos, recupéralo en Flowable después de corregir la causa. Conservar los registros de deduplicación mientras exista la posibilidad de reintento. Apps Script tiene límites de destinatarios diarios y almacenamiento de propiedades. La cuenta solo requiere permiso de envío.
+
+[MailApp](https://developers.google.com/apps-script/reference/mail/mail-app) · [Cuotas](https://developers.google.com/apps-script/guides/services/quotas)
