@@ -157,6 +157,11 @@ class Handler(BaseHTTPRequestHandler):
             data = self.body()
             if path == "/api/google-forms/sync":
                 self.reply(200, google_forms.synchronize(start_lead))
+            elif path == "/api/envios/preparar":
+                self.reply(200, negocio.preparar_envio(data))
+            elif path == "/api/envios/confirmar":
+                negocio.confirmar_envio(data["id"])
+                self.reply(200, {"ok": True})
             elif path == "/api/clients/upsert":
                 if not data.get("id"):
                     raise ValueError("Falta id")

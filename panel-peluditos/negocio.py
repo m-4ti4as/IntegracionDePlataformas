@@ -88,7 +88,23 @@ def read_state():
         events = [dict(row) for row in db.execute("SELECT * FROM eventos ORDER BY rowid")]
         opportunities = [dict(row) for row in
                          db.execute("SELECT * FROM oportunidades ORDER BY actividad DESC, rowid DESC")]
-        return {"clientes": list(clients.values()), "eventos": events, "oportunidades": opportunities}
+        pendientes = db.execute("SELECT count(*) FROM envios WHERE estado='pendiente'").fetchone()[0]
+        return {"clientes": list(clients.values()), "eventos": events, "oportunidades": opportunities,
+                "correosPendientes": pendientes}
+
+
+def preparar_envio(datos):
+    campos = ("id", "destinatario", "asunto", "mensaje", "cupon")
+    with connection() as db:
+        db.execute("INSERT INTO envios (id,destinatario,asunto,mensaje,cupon) VALUES (?,?,?,?,?) "
+                   "ON CONFLICT(id) DO NOTHING", tuple(datos[c] for c in campos))
+        return dict(db.execute("SELECT * FROM envios WHERE id=?", (datos["id"],)).fetchone())
+
+
+def confirmar_envio(identificador):
+    with connection() as db:
+        if not db.execute("UPDATE envios SET estado='aceptado' WHERE id=?", (identificador,)).rowcount:
+            raise ValueError("Envío desconocido")
 
 
 def create_client(client):

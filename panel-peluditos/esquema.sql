@@ -50,3 +50,10 @@ CREATE TABLE IF NOT EXISTS google_forms_cursor (
     fecha_ms INTEGER NOT NULL,
     respuesta TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS envios (
+    id TEXT PRIMARY KEY NOT NULL,
+    destinatario TEXT NOT NULL, asunto TEXT NOT NULL, mensaje TEXT NOT NULL,
+    cupon TEXT NOT NULL, estado TEXT NOT NULL DEFAULT 'pendiente'
+        CHECK (estado IN ('pendiente','aceptado'))
+);

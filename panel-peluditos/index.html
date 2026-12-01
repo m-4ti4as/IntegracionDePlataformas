@@ -365,6 +365,7 @@ dialog h2 { font-size: 1.3rem; font-weight: 800; margin-bottom: 14px; }
       <div class="cols">
         <div>
           <h2 class="sec">Bandeja de tareas <span class="n" id="nTareas">0</span></h2>
+          <p id="correoPendiente" role="status" hidden></p>
           <div class="queue" id="bandeja"></div>
           <h2 class="sec">Por escribir <span class="n" id="nPend">0</span></h2>
           <div class="queue" id="pendientes"></div>
@@ -416,7 +417,7 @@ dialog h2 { font-size: 1.3rem; font-weight: 800; margin-bottom: 14px; }
           <div class="cal-dow">Lun</div><div class="cal-dow">Mar</div><div class="cal-dow">Mié</div><div class="cal-dow">Jue</div><div class="cal-dow">Vie</div><div class="cal-dow">Sáb</div><div class="cal-dow">Dom</div>
         </div>
         <div class="cal-grid" id="calGrid"></div>
-        <p class="legend">El día con la etiqueta <b>Avisar hoy</b> es 15 días desde hoy: los cumpleaños de esa fecha se avisan ahora. Toca una etiqueta para preparar el correo.</p>
+        <p class="legend"><b>Avisar hoy</b> marca los días con cumpleaños o eventos que ocurren en 15 días. Toca un cumpleaños o evento para preparar el correo.</p>
       </div>
     </section>
 
@@ -763,6 +764,10 @@ dialog h2 { font-size: 1.3rem; font-weight: 800; margin-bottom: 14px; }
   }
 
   function renderTasks() {
+    const avisoCorreo = $('#correoPendiente');
+    const pendientes = state.correosPendientes || 0;
+    avisoCorreo.hidden = !pendientes;
+    avisoCorreo.textContent = pendientes + ' correo(s) pendientes de confirmación de Google.';
     const drafts = new Map($$('#bandeja [data-message-for]').map(field => [field.dataset.messageFor, field.value]));
     // Mantiene el control activo mientras la dueña escribe una respuesta.
     if (document.activeElement?.matches('#bandeja [data-message-for]')) return;
@@ -772,7 +777,7 @@ dialog h2 { font-size: 1.3rem; font-weight: 800; margin-bottom: 14px; }
       const mascota = v.mascota || v.nombreMascota || 'mascota';
       if (t.step === 'approve') return `<article class="task" style="display:block">
         <h3>${esc(t.name)} · ${esc(nombre)} · ${esc(mascota)}</h3>
-        <p>Revisa el texto y decide si se envía el correo simulado.</p>
+        <p>Revisa el texto y decide si se envía el correo.</p>
         <textarea class="input" rows="5" data-message-for="${esc(t.id)}">${esc(drafts.get(t.id) ?? (v.mensajePropuesto || v.mensajeSugerido || ''))}</textarea>
         ${v.mensajeSugerido ? `<details><summary>Ver sugerencia del servicio</summary><p>${esc(v.mensajeSugerido)}</p></details>` : ''}
         <div class="task-acts" style="margin-top:10px">
@@ -850,12 +855,13 @@ dialog h2 { font-size: 1.3rem; font-weight: 800; margin-bottom: 14px; }
       const fecha = new Date(m.getFullYear(), m.getMonth(), dia);
       const mdStr = `${pad(m.getMonth() + 1)}-${pad(dia)}`;
       const diff = dayDiff(fecha, t);
-      const cls = (diff === 0 ? ' hoy' : diff === 15 ? ' mas15' : '') + (fecha.getDay() === 0 || fecha.getDay() === 6 ? ' finde' : '');
-      const tag = diff === 15 ? '<span class="cal-tag">Avisar hoy</span>' : '';
       const pills = [
         ...state.clientes.filter(c => c.cumple && c.estado === 'CLIENTE' && md(c.cumple) === mdStr).map(c => `<button class="pill cumple" data-action="preparar" data-tipo="CUMPLE" data-ref="${c.id}" title="Preparar correo de cumpleaños para ${esc(c.nombre)}" aria-label="Cumpleaños de ${esc(c.mascota)}: preparar correo">${ic('cake')}<span class="pt">${esc(c.mascota)}</span></button>`),
         ...state.eventos.filter(e => md(e.fecha) === mdStr).map(e => `<button class="pill evento" data-action="preparar" data-tipo="EVENTO" data-ref="${e.id}" title="Preparar campaña: ${esc(e.nombre)}" aria-label="${esc(e.nombre)}: preparar campaña">${ic('gift')}<span class="pt">${esc(e.nombre)}</span></button>`)
       ].join('');
+      const avisarHoy = diff === 15 && pills.length > 0;
+      const cls = (diff === 0 ? ' hoy' : avisarHoy ? ' mas15' : '') + (fecha.getDay() === 0 || fecha.getDay() === 6 ? ' finde' : '');
+      const tag = avisarHoy ? '<span class="cal-tag">Avisar hoy</span>' : '';
       html += `<div class="cal-day${cls}"><div class="cal-num"><span class="cal-n">${dia}</span>${tag}</div>${pills}</div>`;
     }
     $('#calGrid').innerHTML = html;
@@ -906,7 +912,7 @@ dialog h2 { font-size: 1.3rem; font-weight: 800; margin-bottom: 14px; }
         <div class="chips" aria-labelledby="destLabel">${dest.map(c => `<span class="chip ${c.email ? '' : 'warn'}">${esc(c.nombre)}${c.email ? '' : ' (sin correo)'}</span>`).join('') || '<span>Nadie</span>'}</div></div>
       <div class="field"><label for="kAsunto">Asunto</label><input class="input" id="kAsunto" value="${esc(k.asunto)}"></div>
       <div class="field"><label for="kMensaje">Mensaje (puedes editarlo)</label><textarea class="input" id="kMensaje" rows="8">${esc(k.mensaje)}</textarea></div>
-      <p class="rule">Al aprobar el envío simulado, se abre una oportunidad <b>Pendiente</b> por destinatario. ${dest.length - conCorreo.length ? `Los ${dest.length - conCorreo.length} sin correo no se incluyen.` : ''}</p>
+      <p class="rule">Al aprobar el envío, se abre una oportunidad <b>Pendiente</b> por destinatario. ${dest.length - conCorreo.length ? `Los ${dest.length - conCorreo.length} sin correo no se incluyen.` : ''}</p>
       <button class="btn primary big" style="width:100%" id="kEnviar" data-action="enviar" ${conCorreo.length ? '' : 'disabled'}>${ic('mail')} Iniciar tareas de envío</button>`;
   }
 
