@@ -121,7 +121,7 @@ Al ejecutar **`Abrir Peluditos.cmd`**, el sistema levanta los componentes en la 
 ## 6. Documentación Adicional y Evolución del Proyecto
 
 * **Modelos BPMN:** Archivos editables `.bpmn` y diagramas `.png` en [`BPMN/`](./BPMN/).
-* **Guía de Uso para la Emprendedora y Manuales Técnicos:** Disponibles en [`docs/`](./docs/).
+* **Guía de Uso para la Emprendedora:** Disponibles en [`docs/`](./docs/).
 * **Pruebas Funcionales y Manejo de Errores:** Detalladas en [`pruebas/`](./pruebas/).
 * **Actas de Reunión:** Historial de trabajo colaborativo en [`Actas/`](./Actas/).
 * **Videos de Entrega Final (Entrega 4):** Enlaces directos en [`Videos/Entrega-4/README.md`](./Videos/Entrega-4/README.md).  El [índice de videos](Videos/README.md) Reúne los tres enlaces de la entrega final y conserva los guiones de la entrega anterior.
